@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What-If Simulator | LoanWise AI</title>
+    <meta name="description" content="Explore how changes to your loan parameters affect your approval chances with our What-If simulator.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/tools.css">
+    <link rel="stylesheet" href="css/decision.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar scrolled" id="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <span class="logo-text">Loan<span class="logo-highlight">Wise</span></span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="emi-calculator.html">EMI Calculator</a>
+                <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Logout</button>
+            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+        </div>
+    </nav>
+
+    <div class="tools-page">
+        <div class="tools-container">
+            <div class="tools-header">
+                <span class="badge badge-purple-light">Simulation Tool</span>
+                <h1>What-If Simulator</h1>
+                <p>See how changing your loan parameters impacts your approval and risk score</p>
+            </div>
+
+            <div class="whatif-grid">
+                <!-- Controls -->
+                <div class="whatif-card glass-card">
+                    <h3>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                        Adjust Parameters
+                    </h3>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-label">Loan Amount</span>
+                            <span class="slider-value" id="wfAmountVal">₹5,00,000</span>
+                        </div>
+                        <input type="range" class="slider-input" id="wfAmount" min="50000" max="10000000" step="50000" value="500000" oninput="recalculate()">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-label">Loan Tenure (months)</span>
+                            <span class="slider-value" id="wfTenureVal">36</span>
+                        </div>
+                        <input type="range" class="slider-input" id="wfTenure" min="6" max="120" step="6" value="36" oninput="recalculate()">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-label">Credit Score</span>
+                            <span class="slider-value" id="wfCreditVal">700</span>
+                        </div>
+                        <input type="range" class="slider-input" id="wfCredit" min="300" max="900" step="10" value="700" oninput="recalculate()">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-label">Monthly Income</span>
+                            <span class="slider-value" id="wfIncomeVal">₹75,000</span>
+                        </div>
+                        <input type="range" class="slider-input" id="wfIncome" min="10000" max="500000" step="5000" value="75000" oninput="recalculate()">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span class="slider-label">Existing EMI</span>
+                            <span class="slider-value" id="wfEmiVal">₹10,000</span>
+                        </div>
+                        <input type="range" class="slider-input" id="wfEmi" min="0" max="100000" step="1000" value="10000" oninput="recalculate()">
+                    </div>
+
+                    <div class="slider-group" style="margin-bottom: 0;">
+                        <div class="slider-header">
+                            <span class="slider-label">Years Employed</span>
+                            <span class="slider-value" id="wfYearsVal">3</span>
+                        </div>
+                        <input type="range" class="slider-input" id="wfYears" min="0" max="30" step="1" value="3" oninput="recalculate()">
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div class="whatif-card glass-card">
+                    <h3>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        Simulation Result
+                    </h3>
+
+                    <div style="text-align: center; padding: 16px 0; margin-bottom: 16px; border-bottom: 1px solid var(--gray-100);">
+                        <div id="wfDecisionBadge" style="margin-bottom: 8px;"></div>
+                        <div style="position: relative; width: 140px; height: 140px; margin: 16px auto;">
+                            <svg viewBox="0 0 140 140" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                                <circle cx="70" cy="70" r="60" fill="none" stroke="var(--gray-100)" stroke-width="10"/>
+                                <circle cx="70" cy="70" r="60" fill="none" stroke-width="10" stroke-linecap="round"
+                                    id="wfGaugeCircle"
+                                    stroke-dasharray="376.8"
+                                    stroke-dashoffset="376.8"/>
+                            </svg>
+                            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+                                <span id="wfScoreVal" style="font-size: 32px; font-weight: 800; display: block; line-height: 1;">0</span>
+                                <span style="font-size: 10px; color: var(--gray-400); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;">Score</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                        <div style="padding: 12px; background: var(--gray-50); border-radius: 12px; text-align: center;">
+                            <div style="font-size: 11px; color: var(--gray-400); font-weight: 600; text-transform: uppercase;">Monthly EMI</div>
+                            <div style="font-size: 18px; font-weight: 700; color: var(--gray-900);" id="wfResultEmi">₹0</div>
+                        </div>
+                        <div style="padding: 12px; background: var(--gray-50); border-radius: 12px; text-align: center;">
+                            <div style="font-size: 11px; color: var(--gray-400); font-weight: 600; text-transform: uppercase;">DTI Ratio</div>
+                            <div style="font-size: 18px; font-weight: 700;" id="wfResultDti">0%</div>
+                        </div>
+                    </div>
+
+                    <!-- Key factors -->
+                    <div id="wfExplanations" style="display: flex; flex-direction: column; gap: 8px;"></div>
+
+                    <!-- Impact comparison -->
+                    <div id="wfImpact" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gray-100);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/riskEngine.js"></script>
+    <script>
+        initNavbar();
+
+        // Load base application if available
+        const params = new URLSearchParams(window.location.search);
+        const appId = params.get('id');
+        let baseApp = null;
+
+        if (appId) {
+            const apps = DB.getApplications();
+            baseApp = apps.find(a => a.id === appId);
+            if (baseApp) {
+                document.getElementById('wfAmount').value = baseApp.loanAmount;
+                document.getElementById('wfTenure').value = baseApp.loanTenure;
+                document.getElementById('wfCredit').value = baseApp.creditScore;
+                document.getElementById('wfIncome').value = baseApp.monthlyIncome;
+                document.getElementById('wfEmi').value = baseApp.existingEMI || 0;
+                document.getElementById('wfYears').value = baseApp.yearsEmployed;
+            }
+        }
+
+        let lastResult = null;
+
+        function recalculate() {
+            const loanAmount = Number(document.getElementById('wfAmount').value);
+            const loanTenure = Number(document.getElementById('wfTenure').value);
+            const creditScore = Number(document.getElementById('wfCredit').value);
+            const monthlyIncome = Number(document.getElementById('wfIncome').value);
+            const existingEMI = Number(document.getElementById('wfEmi').value);
+            const yearsEmployed = Number(document.getElementById('wfYears').value);
+
+            // Update slider displays
+            document.getElementById('wfAmountVal').textContent = formatCurrency(loanAmount);
+            document.getElementById('wfTenureVal').textContent = loanTenure;
+            document.getElementById('wfCreditVal').textContent = creditScore;
+            document.getElementById('wfIncomeVal').textContent = formatCurrency(monthlyIncome);
+            document.getElementById('wfEmiVal').textContent = formatCurrency(existingEMI);
+            document.getElementById('wfYearsVal').textContent = yearsEmployed;
+
+            // Build simulated application
+            const simApp = {
+                loanAmount,
+                loanTenure,
+                creditScore,
+                monthlyIncome,
+                existingEMI,
+                yearsEmployed,
+                employmentType: baseApp?.employmentType || 'salaried',
+                verifiedFields: baseApp?.verifiedFields || []
+            };
+
+            const result = RiskEngine.evaluate(simApp);
+            lastResult = result;
+
+            // Update decision badge
+            const decisionLabels = {
+                approved: 'Approved',
+                conditions: 'Approved with Conditions',
+                review: 'Under Review',
+                rejected: 'Rejected'
+            };
+            document.getElementById('wfDecisionBadge').innerHTML = `
+                <span class="status-badge status-${result.decision}" style="font-size: 14px; padding: 8px 16px;">
+                    ${decisionLabels[result.decision]}
+                </span>
+            `;
+
+            // Update gauge
+            const gauge = document.getElementById('wfGaugeCircle');
+            const circumference = 2 * Math.PI * 60;
+            const offset = circumference - (circumference * result.score / 100);
+            let color = result.score > 75 ? '#10b981' : result.score >= 50 ? '#f59e0b' : result.score >= 35 ? '#3b82f6' : '#ef4444';
+            gauge.style.transition = 'stroke-dashoffset 0.8s ease, stroke 0.3s';
+            gauge.setAttribute('stroke', color);
+            gauge.setAttribute('stroke-dashoffset', offset);
+
+            document.getElementById('wfScoreVal').textContent = result.score;
+            document.getElementById('wfScoreVal').style.color = color;
+
+            // Metrics
+            document.getElementById('wfResultEmi').textContent = formatCurrency(result.metrics.proposedEMI);
+            const dtiColor = result.metrics.dti > 50 ? 'var(--danger)' : result.metrics.dti > 35 ? 'var(--warning)' : 'var(--gray-900)';
+            document.getElementById('wfResultDti').innerHTML = `<span style="color: ${dtiColor};">${result.metrics.dti}%</span>`;
+
+            // Top 3 explanations
+            document.getElementById('wfExplanations').innerHTML = result.explanations.slice(0, 3).map(exp => `
+                <div style="display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; background: var(--gray-50); border-radius: 10px; font-size: 13px;">
+                    <span style="flex-shrink: 0; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50; 
+                        background: ${exp.type === 'positive' ? 'var(--success-light)' : exp.type === 'negative' ? 'var(--danger-light)' : 'var(--info-light)'}; 
+                        color: ${exp.type === 'positive' ? 'var(--success)' : exp.type === 'negative' ? 'var(--danger)' : 'var(--info)'}; border-radius: 50%;">
+                        ${exp.type === 'positive' ? '✓' : exp.type === 'negative' ? '✕' : '•'}
+                    </span>
+                    <span style="color: var(--gray-600);">${exp.text}</span>
+                </div>
+            `).join('');
+
+            // Impact comparison with base if available
+            if (baseApp && baseApp.riskResult) {
+                const baseScore = baseApp.riskResult.score;
+                const diff = result.score - baseScore;
+                const diffSign = diff > 0 ? '+' : '';
+                const diffClass = diff > 0 ? 'positive' : diff < 0 ? 'negative' : '';
+
+                document.getElementById('wfImpact').innerHTML = `
+                    <p style="font-size: 13px; color: var(--gray-500); margin-bottom: 8px;">Compared to your original application:</p>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 14px; color: var(--gray-500);">Score: ${baseScore}</span>
+                        <span style="font-size: 18px; color: var(--gray-300);">→</span>
+                        <span style="font-size: 14px; font-weight: 700; color: ${color};">${result.score}</span>
+                        ${diff !== 0 ? `<span class="impact-indicator ${diffClass}">${diffSign}${diff}</span>` : ''}
+                    </div>
+                `;
+            } else {
+                document.getElementById('wfImpact').innerHTML = `
+                    <p style="font-size: 12px; color: var(--gray-400); text-align: center;">💡 Tip: Access this from a decision page to see comparisons with your actual application.</p>
+                `;
+            }
+        }
+
+        // Initial calculation
+        recalculate();
+    </script>
+</body>
+</html>

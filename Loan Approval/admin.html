@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | LoanWise AI</title>
+    <meta name="description" content="LoanWise admin panel - manage applications, override decisions, and view analytics.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar scrolled" id="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <span class="logo-text">Loan<span class="logo-highlight">Wise</span></span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="emi-calculator.html">EMI Calculator</a>
+                <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Logout</button>
+            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+        </div>
+    </nav>
+
+    <div class="admin-page">
+        <div class="admin-container">
+            <div class="admin-header">
+                <div>
+                    <h1>Admin Panel</h1>
+                    <p style="color: var(--gray-500); font-size: 14px; margin-top: 4px;">Manage all loan applications</p>
+                </div>
+                <span class="badge badge-purple" style="font-size: 13px; padding: 6px 16px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Admin Access
+                </span>
+            </div>
+
+            <!-- Stats -->
+            <div class="admin-stats" id="adminStats"></div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="search-input">
+                    <span class="search-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </span>
+                    <input type="text" class="form-input" placeholder="Search by name, email, or ID..." id="searchInput" oninput="filterApplications()">
+                </div>
+                <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+                <button class="filter-btn" data-filter="approved" onclick="setFilter('approved', this)">Approved</button>
+                <button class="filter-btn" data-filter="conditions" onclick="setFilter('conditions', this)">Conditions</button>
+                <button class="filter-btn" data-filter="review" onclick="setFilter('review', this)">Review</button>
+                <button class="filter-btn" data-filter="rejected" onclick="setFilter('rejected', this)">Rejected</button>
+            </div>
+
+            <!-- Applications Table -->
+            <div class="admin-table-card glass-card">
+                <div class="admin-table-wrap">
+                    <table class="data-table" id="appsTable">
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Loan Amount</th>
+                                <th>Risk Score</th>
+                                <th>Decision</th>
+                                <th>Confidence</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics -->
+            <div class="analytics-grid" id="analyticsSection">
+                <div class="chart-card glass-card" id="approvalChart">
+                    <h3>Decision Distribution</h3>
+                    <div class="donut-chart" id="donutChart"></div>
+                </div>
+                <div class="chart-card glass-card" id="scoreChart">
+                    <h3>Risk Score Distribution</h3>
+                    <div class="bar-chart" id="barChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal" style="max-width: 640px;">
+            <div class="modal-header">
+                <h3 id="modalTitle">Application Details</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/riskEngine.js"></script>
+    <script>
+        const adminUser = Auth.requireAdmin();
+        if (!adminUser) throw new Error('Not admin');
+
+        initNavbar();
+
+        let currentFilter = 'all';
+        let allApps = DB.getApplications();
+
+        function renderAll() {
+            allApps = DB.getApplications();
+            renderStats();
+            renderTable();
+            renderCharts();
+        }
+
+        function renderStats() {
+            const total = allApps.length;
+            const approved = allApps.filter(a => a.decision === 'approved').length;
+            const conditions = allApps.filter(a => a.decision === 'conditions').length;
+            const review = allApps.filter(a => a.decision === 'review').length;
+            const rejected = allApps.filter(a => a.decision === 'rejected').length;
+
+            document.getElementById('adminStats').innerHTML = `
+                <div class="admin-stat-card glass-card">
+                    <div class="stat-value">${total}</div>
+                    <div class="stat-label">Total Applications</div>
+                </div>
+                <div class="admin-stat-card glass-card">
+                    <div class="stat-value" style="color: var(--success);">${approved}</div>
+                    <div class="stat-label">Approved</div>
+                </div>
+                <div class="admin-stat-card glass-card">
+                    <div class="stat-value" style="color: var(--warning);">${conditions}</div>
+                    <div class="stat-label">With Conditions</div>
+                </div>
+                <div class="admin-stat-card glass-card">
+                    <div class="stat-value" style="color: var(--info);">${review}</div>
+                    <div class="stat-label">Under Review</div>
+                </div>
+                <div class="admin-stat-card glass-card">
+                    <div class="stat-value" style="color: var(--danger);">${rejected}</div>
+                    <div class="stat-label">Rejected</div>
+                </div>
+            `;
+        }
+
+        function renderTable() {
+            const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            let filtered = allApps;
+
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(a => a.decision === currentFilter);
+            }
+
+            if (search) {
+                filtered = filtered.filter(a =>
+                    (a.userName || '').toLowerCase().includes(search) ||
+                    (a.userEmail || '').toLowerCase().includes(search) ||
+                    (a.id || '').toLowerCase().includes(search)
+                );
+            }
+
+            // Sort most recent first
+            filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            const statusLabels = { approved: 'Approved', conditions: 'Conditions', review: 'Under Review', rejected: 'Rejected' };
+
+            const tbody = document.getElementById('appsTableBody');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 40px; color: var(--gray-400);">No applications found</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(app => {
+                const score = app.riskResult?.score || 0;
+                let scoreColor = score > 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : score >= 35 ? 'var(--info)' : 'var(--danger)';
+                const verifiedCount = (app.verifiedFields || []).length;
+                const confLabel = verifiedCount >= 3 ? 'High' : verifiedCount >= 1 ? 'Medium' : 'Low';
+                const confClass = verifiedCount >= 3 ? 'badge-green' : verifiedCount >= 1 ? 'badge-yellow' : 'badge-red';
+                const initials = (app.userName || 'U').split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar">${initials}</div>
+                                <div class="user-info">
+                                    <span class="user-name">${app.userName || 'Unknown'}</span>
+                                    <span class="user-email">${app.userEmail || ''}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>${formatCurrency(app.loanAmount)}</strong></td>
+                        <td>
+                            <div class="score-cell">
+                                <span style="font-weight: 700; color: ${scoreColor};">${score}</span>
+                                <div class="score-bar">
+                                    <div class="score-bar-fill" style="width: ${score}%; background: ${scoreColor};"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-${app.decision}" style="font-size: 11px; padding: 4px 10px;">
+                                ${statusLabels[app.decision]}
+                            </span>
+                        </td>
+                        <td><span class="badge ${confClass}">${confLabel}</span></td>
+                        <td>${formatDate(app.createdAt)}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn" onclick="viewDetail('${app.id}')" title="View Details">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                                <button class="action-btn verify" onclick="toggleVerify('${app.id}')" title="Mark as Verified">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderTable();
+        }
+
+        function filterApplications() {
+            renderTable();
+        }
+
+        function viewDetail(appId) {
+            const app = allApps.find(a => a.id === appId);
+            if (!app) return;
+
+            const r = app.riskResult;
+            const purposeLabels = {
+                home: 'Home Purchase', car: 'Vehicle Loan', education: 'Education',
+                business: 'Business', medical: 'Medical', personal: 'Personal',
+                'debt-consolidation': 'Debt Consolidation', other: 'Other'
+            };
+
+            document.getElementById('modalTitle').textContent = `Application: ${app.id}`;
+            document.getElementById('modalBody').innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Applicant</div>
+                        <div class="detail-value">${app.userName}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Email</div>
+                        <div class="detail-value">${app.userEmail}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Loan Amount</div>
+                        <div class="detail-value">${formatCurrency(app.loanAmount)}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Purpose</div>
+                        <div class="detail-value">${purposeLabels[app.loanPurpose] || app.loanPurpose}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Monthly Income</div>
+                        <div class="detail-value">${formatCurrency(app.monthlyIncome)}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Credit Score</div>
+                        <div class="detail-value">${app.creditScore}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Risk Score</div>
+                        <div class="detail-value" style="color: ${r?.score > 75 ? 'var(--success)' : r?.score >= 50 ? 'var(--warning)' : 'var(--danger)'};">${r?.score || 'N/A'} / 100</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">DTI Ratio</div>
+                        <div class="detail-value">${r?.metrics?.dti || 'N/A'}%</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Employment</div>
+                        <div class="detail-value">${app.employmentType} (${app.yearsEmployed} yrs)</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Data Confidence</div>
+                        <div class="detail-value">${(app.verifiedFields || []).length}/4 fields verified</div>
+                    </div>
+                </div>
+
+                <h4 style="margin-bottom: 12px; font-size: 14px;">Current Decision: <span class="status-badge status-${app.decision}" style="font-size: 11px; padding: 4px 10px;">${app.decision}</span></h4>
+
+                <div class="override-actions">
+                    <button class="btn btn-success btn-sm" onclick="overrideDecision('${app.id}', 'approved')">
+                        ✓ Approve
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="overrideDecision('${app.id}', 'conditions')">
+                        ⚡ Conditions
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="overrideDecision('${app.id}', 'review')">
+                        🕐 Under Review
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="overrideDecision('${app.id}', 'rejected')">
+                        ✕ Reject
+                    </button>
+                </div>
+
+                <div style="margin-top: 16px;">
+                    <h4 style="margin-bottom: 8px; font-size: 14px;">Simulate Outcome:</h4>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-secondary btn-sm" onclick="simulateFeedback('${app.id}', 'repaid')">💰 Mark as Repaid</button>
+                        <button class="btn btn-secondary btn-sm" onclick="simulateFeedback('${app.id}', 'defaulted')">⚠️ Mark as Defaulted</button>
+                    </div>
+                    ${app.feedback ? `<p style="margin-top: 8px; font-size: 13px; color: ${app.feedback === 'repaid' ? 'var(--success)' : 'var(--danger)'}; font-weight: 600;">Outcome: ${app.feedback === 'repaid' ? '✓ Loan Repaid' : '✕ Loan Defaulted'}</p>` : ''}
+                </div>
+            `;
+
+            document.getElementById('modalFooter').innerHTML = `
+                <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+            `;
+
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function overrideDecision(appId, newDecision) {
+            const apps = DB.getApplications();
+            const app = apps.find(a => a.id === appId);
+            if (!app) return;
+
+            const oldDecision = app.decision;
+            app.decision = newDecision;
+            app.overriddenBy = adminUser.email;
+            app.overriddenAt = new Date().toISOString();
+            DB.saveApplications(apps);
+
+            addAuditLog('admin_override', {
+                applicationId: appId,
+                oldDecision,
+                newDecision,
+                adminEmail: adminUser.email
+            });
+
+            showToast(`Decision overridden to "${newDecision}"`);
+            closeModal();
+            renderAll();
+        }
+
+        function toggleVerify(appId) {
+            const apps = DB.getApplications();
+            const app = apps.find(a => a.id === appId);
+            if (!app) return;
+
+            app.verifiedFields = ['identity', 'employment', 'income', 'address'];
+
+            // Re-evaluate
+            const riskResult = RiskEngine.evaluate(app);
+            app.riskResult = riskResult;
+            app.decision = riskResult.decision;
+            DB.saveApplications(apps);
+
+            addAuditLog('admin_verify', { applicationId: appId });
+            showToast('All data marked as verified and re-evaluated');
+            renderAll();
+        }
+
+        function simulateFeedback(appId, outcome) {
+            const apps = DB.getApplications();
+            const app = apps.find(a => a.id === appId);
+            if (!app) return;
+
+            app.feedback = outcome;
+            DB.saveApplications(apps);
+
+            addAuditLog('feedback_simulated', { applicationId: appId, outcome });
+            showToast(`Outcome set to "${outcome}"`);
+            closeModal();
+            renderAll();
+        }
+
+        function renderCharts() {
+            // Donut Chart - Decision Distribution
+            const approved = allApps.filter(a => a.decision === 'approved').length;
+            const conditions = allApps.filter(a => a.decision === 'conditions').length;
+            const review = allApps.filter(a => a.decision === 'review').length;
+            const rejected = allApps.filter(a => a.decision === 'rejected').length;
+            const total = allApps.length || 1;
+
+            const segments = [
+                { label: 'Approved', count: approved, color: '#10b981' },
+                { label: 'Conditions', count: conditions, color: '#f59e0b' },
+                { label: 'Review', count: review, color: '#3b82f6' },
+                { label: 'Rejected', count: rejected, color: '#ef4444' }
+            ];
+
+            let cumulativePercent = 0;
+            const circumference = 2 * Math.PI * 60;
+            let svgPaths = '';
+
+            segments.forEach(seg => {
+                const percent = seg.count / total;
+                const dashLength = percent * circumference;
+                const dashOffset = -cumulativePercent * circumference;
+                svgPaths += `<circle cx="75" cy="75" r="60" fill="none" stroke="${seg.color}" stroke-width="20" 
+                    stroke-dasharray="${dashLength} ${circumference - dashLength}" 
+                    stroke-dashoffset="${dashOffset}" />`;
+                cumulativePercent += percent;
+            });
+
+            document.getElementById('donutChart').innerHTML = `
+                <svg class="donut-svg" viewBox="0 0 150 150">${svgPaths}</svg>
+                <div class="donut-legend">
+                    ${segments.map(s => `
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background: ${s.color};"></span>
+                            <span>${s.label}: ${s.count}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            // Bar Chart - Risk Score Distribution
+            const ranges = [
+                { label: '0-35', min: 0, max: 35, color: '#ef4444' },
+                { label: '36-50', min: 36, max: 50, color: '#3b82f6' },
+                { label: '51-75', min: 51, max: 75, color: '#f59e0b' },
+                { label: '76-100', min: 76, max: 100, color: '#10b981' }
+            ];
+
+            ranges.forEach(range => {
+                range.count = allApps.filter(a => {
+                    const s = a.riskResult?.score || 0;
+                    return s >= range.min && s <= range.max;
+                }).length;
+            });
+
+            const maxCount = Math.max(...ranges.map(r => r.count), 1);
+
+            document.getElementById('barChart').innerHTML = ranges.map(range => `
+                <div class="bar-item">
+                    <span class="bar-value">${range.count}</span>
+                    <div class="bar" style="height: ${(range.count / maxCount) * 140}px; background: ${range.color}; min-height: 4px;"></div>
+                    <span class="bar-label">${range.label}</span>
+                </div>
+            `).join('');
+        }
+
+        // Close modal on overlay click
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+
+        // Escape key closes modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Initial render
+        renderAll();
+    </script>
+</body>
+</html>

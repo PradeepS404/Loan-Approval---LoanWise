@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Loan | LoanWise AI</title>
+    <meta name="description" content="Apply for a loan with LoanWise AI. Fill out our simple form and get a decision in minutes.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/application.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar scrolled" id="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <span class="logo-text">Loan<span class="logo-highlight">Wise</span></span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="emi-calculator.html">EMI Calculator</a>
+                <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Logout</button>
+            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="apply-page">
+        <div class="apply-container">
+            <div class="apply-header">
+                <h1>Loan Application</h1>
+                <p>Complete all steps to submit your application</p>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator" id="stepIndicator">
+                <div class="step-item">
+                    <div class="step-circle active" data-step="1">1</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-line" data-line="1"></div>
+                    <div class="step-circle" data-step="2">2</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-line" data-line="2"></div>
+                    <div class="step-circle" data-step="3">3</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-line" data-line="3"></div>
+                    <div class="step-circle" data-step="4">4</div>
+                </div>
+            </div>
+
+            <div class="apply-card glass-card">
+                <!-- Step 1: Personal Details -->
+                <div class="form-step active" id="step1">
+                    <div class="form-step-title">
+                        <div class="step-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        Personal Details
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Full Name <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="fullName" placeholder="Enter your full name" required>
+                            <span class="form-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date of Birth <span class="required">*</span></label>
+                            <input type="date" class="form-input" id="dob" required>
+                            <span class="form-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Phone Number <span class="required">*</span></label>
+                            <input type="tel" class="form-input" id="phone" placeholder="9876543210" required>
+                            <span class="form-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">PAN Number</label>
+                            <div class="input-with-tag">
+                                <input type="text" class="form-input" id="pan" placeholder="ABCDE1234F" style="text-transform: uppercase">
+                                <span class="confidence-tag confidence-self-reported" id="panTag">Self-reported</span>
+                            </div>
+                            <span class="form-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address <span class="required">*</span></label>
+                        <input type="text" class="form-input" id="address" placeholder="Full residential address" required>
+                        <span class="form-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            Identity Document
+                            <span class="confidence-tag confidence-self-reported" id="idDocTag">Self-reported</span>
+                        </label>
+                        <div class="upload-area" id="idUpload" onclick="simulateUpload('idUpload', 'idDocTag', 'identity')">
+                            <div class="upload-icon">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </div>
+                            <p class="upload-text">Click to upload Aadhaar / PAN / Passport</p>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <div></div>
+                        <button type="button" class="btn btn-primary btn-md" onclick="nextStep(1)">
+                            Continue
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Employment Details -->
+                <div class="form-step" id="step2">
+                    <div class="form-step-title">
+                        <div class="step-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        </div>
+                        Employment Details
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Employment Type <span class="required">*</span></label>
+                            <select class="form-input form-select" id="employmentType" required>
+                                <option value="">Select type</option>
+                                <option value="salaried">Salaried</option>
+                                <option value="self-employed">Self-Employed</option>
+                                <option value="business">Business Owner</option>
+                                <option value="freelancer">Freelancer</option>
+                                <option value="retired">Retired</option>
+                            </select>
+                            <span class="form-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Employer / Business Name</label>
+                            <input type="text" class="form-input" id="employer" placeholder="Company name">
+                            <span class="form-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Years at Current Job <span class="required">*</span></label>
+                            <input type="number" class="form-input" id="yearsEmployed" placeholder="e.g., 3" min="0" max="50" required>
+                            <span class="form-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                Monthly Income (₹) <span class="required">*</span>
+                                <span class="confidence-tag confidence-self-reported" id="incomeTag">Self-reported</span>
+                            </label>
+                            <input type="number" class="form-input" id="monthlyIncome" placeholder="e.g., 75000" min="0" required>
+                            <span class="form-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            Employment Proof
+                            <span class="confidence-tag confidence-self-reported" id="empDocTag">Self-reported</span>
+                        </label>
+                        <div class="upload-area" id="empUpload" onclick="simulateUpload('empUpload', 'empDocTag', 'employment')">
+                            <div class="upload-icon">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </div>
+                            <p class="upload-text">Click to upload salary slip / ITR / business proof</p>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary btn-md" onclick="prevStep(2)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                            Back
+                        </button>
+                        <button type="button" class="btn btn-primary btn-md" onclick="nextStep(2)">
+                            Continue
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Financial Details -->
+                <div class="form-step" id="step3">
+                    <div class="form-step-title">
+                        <div class="step-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        Financial Details
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Credit Score <span class="required">*</span></label>
+                            <input type="number" class="form-input" id="creditScore" placeholder="e.g., 720" min="300" max="900" required>
+                            <span class="form-hint">Range: 300–900</span>
+                            <span class="form-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Existing Loans</label>
+                            <select class="form-input form-select" id="existingLoans">
+                                <option value="0">No existing loans</option>
+                                <option value="1">1 loan</option>
+                                <option value="2">2 loans</option>
+                                <option value="3">3+ loans</option>
+                            </select>
+                            <span class="form-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Current Monthly EMI (₹)</label>
+                            <input type="number" class="form-input" id="existingEMI" placeholder="e.g., 15000" min="0" value="0">
+                            <span class="form-hint">Total EMI for all existing loans</span>
+                            <span class="form-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Monthly Expenses (₹)</label>
+                            <input type="number" class="form-input" id="monthlyExpenses" placeholder="e.g., 30000" min="0">
+                            <span class="form-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            Bank Statements
+                            <span class="confidence-tag confidence-self-reported" id="bankDocTag">Self-reported</span>
+                        </label>
+                        <div class="upload-area" id="bankUpload" onclick="simulateUpload('bankUpload', 'bankDocTag', 'income')">
+                            <div class="upload-icon">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </div>
+                            <p class="upload-text">Click to upload last 6 months bank statements</p>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary btn-md" onclick="prevStep(3)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                            Back
+                        </button>
+                        <button type="button" class="btn btn-primary btn-md" onclick="nextStep(3)">
+                            Continue
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Loan Request -->
+                <div class="form-step" id="step4">
+                    <div class="form-step-title">
+                        <div class="step-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/></svg>
+                        </div>
+                        Loan Request
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Loan Amount (₹) <span class="required">*</span></label>
+                            <input type="number" class="form-input" id="loanAmount" placeholder="e.g., 500000" min="10000" max="10000000" required>
+                            <span class="form-hint">₹10,000 – ₹1,00,00,000</span>
+                            <span class="form-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Loan Tenure (months) <span class="required">*</span></label>
+                            <select class="form-input form-select" id="loanTenure" required>
+                                <option value="">Select tenure</option>
+                                <option value="6">6 months</option>
+                                <option value="12">12 months</option>
+                                <option value="24">24 months</option>
+                                <option value="36">36 months</option>
+                                <option value="48">48 months</option>
+                                <option value="60">60 months</option>
+                                <option value="84">84 months</option>
+                                <option value="120">120 months</option>
+                            </select>
+                            <span class="form-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Loan Purpose <span class="required">*</span></label>
+                        <select class="form-input form-select" id="loanPurpose" required>
+                            <option value="">Select purpose</option>
+                            <option value="home">Home Purchase</option>
+                            <option value="car">Vehicle Loan</option>
+                            <option value="education">Education</option>
+                            <option value="business">Business Expansion</option>
+                            <option value="medical">Medical Emergency</option>
+                            <option value="personal">Personal Use</option>
+                            <option value="debt-consolidation">Debt Consolidation</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <span class="form-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Additional Notes</label>
+                        <textarea class="form-input" id="notes" rows="3" placeholder="Any additional information..." style="resize: vertical;"></textarea>
+                    </div>
+
+                    <!-- Address Proof Upload -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Address Proof
+                            <span class="confidence-tag confidence-self-reported" id="addrDocTag">Self-reported</span>
+                        </label>
+                        <div class="upload-area" id="addrUpload" onclick="simulateUpload('addrUpload', 'addrDocTag', 'address')">
+                            <div class="upload-icon">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </div>
+                            <p class="upload-text">Click to upload utility bill / rent agreement</p>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary btn-md" onclick="prevStep(4)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                            Back
+                        </button>
+                        <button type="button" class="btn btn-primary btn-lg" onclick="submitApplication()" id="submitBtn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                            Submit Application
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/riskEngine.js"></script>
+    <script>
+        // Auth check
+        const user = Auth.requireAuth();
+        if (!user) throw new Error('Not authenticated');
+
+        let currentStep = 1;
+        let verifiedFields = [];
+
+        // Navbar
+        initNavbar();
+
+        // Simulate file upload
+        function simulateUpload(uploadId, tagId, fieldName) {
+            const area = document.getElementById(uploadId);
+            const tag = document.getElementById(tagId);
+
+            area.classList.add('uploaded');
+            area.querySelector('.upload-text').textContent = '✓ Document uploaded successfully';
+            tag.className = 'confidence-tag confidence-verified';
+            tag.textContent = 'Verified';
+
+            if (!verifiedFields.includes(fieldName)) {
+                verifiedFields.push(fieldName);
+            }
+
+            showToast('Document uploaded!');
+        }
+
+        // Step Navigation
+        function updateStepIndicator() {
+            document.querySelectorAll('.step-circle').forEach((circle, i) => {
+                const stepNum = i + 1;
+                circle.classList.remove('active', 'completed');
+                if (stepNum === currentStep) circle.classList.add('active');
+                else if (stepNum < currentStep) circle.classList.add('completed');
+            });
+
+            document.querySelectorAll('.step-line').forEach((line, i) => {
+                const lineNum = i + 1;
+                line.classList.toggle('active', lineNum < currentStep);
+            });
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            currentStep = step;
+            updateStepIndicator();
+            window.scrollTo({ top: 200, behavior: 'smooth' });
+        }
+
+        function nextStep(fromStep) {
+            if (!validateStep(fromStep)) return;
+            showStep(fromStep + 1);
+        }
+
+        function prevStep(fromStep) {
+            showStep(fromStep - 1);
+        }
+
+        // Step Validation
+        function validateStep(step) {
+            let valid = true;
+
+            if (step === 1) {
+                const name = document.getElementById('fullName');
+                const dob = document.getElementById('dob');
+                const phone = document.getElementById('phone');
+                const address = document.getElementById('address');
+
+                if (!name.value.trim()) { showFieldError(name, 'Name is required'); valid = false; }
+                else clearFieldError(name);
+
+                if (!dob.value) { showFieldError(dob, 'Date of birth is required'); valid = false; }
+                else clearFieldError(dob);
+
+                if (!validatePhone(phone.value)) { showFieldError(phone, 'Valid 10-digit number required'); valid = false; }
+                else clearFieldError(phone);
+
+                if (!address.value.trim()) { showFieldError(address, 'Address is required'); valid = false; }
+                else clearFieldError(address);
+            }
+
+            if (step === 2) {
+                const empType = document.getElementById('employmentType');
+                const years = document.getElementById('yearsEmployed');
+                const income = document.getElementById('monthlyIncome');
+
+                if (!empType.value) { showFieldError(empType, 'Select employment type'); valid = false; }
+                else clearFieldError(empType);
+
+                if (!years.value || years.value < 0) { showFieldError(years, 'Enter valid years'); valid = false; }
+                else clearFieldError(years);
+
+                if (!income.value || income.value <= 0) { showFieldError(income, 'Enter valid income'); valid = false; }
+                else clearFieldError(income);
+            }
+
+            if (step === 3) {
+                const credit = document.getElementById('creditScore');
+                if (!credit.value || credit.value < 300 || credit.value > 900) {
+                    showFieldError(credit, 'Credit score must be 300–900');
+                    valid = false;
+                } else clearFieldError(credit);
+            }
+
+            if (step === 4) {
+                const amount = document.getElementById('loanAmount');
+                const tenure = document.getElementById('loanTenure');
+                const purpose = document.getElementById('loanPurpose');
+
+                if (!amount.value || amount.value < 10000) { showFieldError(amount, 'Minimum ₹10,000'); valid = false; }
+                else clearFieldError(amount);
+
+                if (!tenure.value) { showFieldError(tenure, 'Select tenure'); valid = false; }
+                else clearFieldError(tenure);
+
+                if (!purpose.value) { showFieldError(purpose, 'Select purpose'); valid = false; }
+                else clearFieldError(purpose);
+            }
+
+            return valid;
+        }
+
+        // Submit Application
+        function submitApplication() {
+            if (!validateStep(4)) return;
+
+            const appData = {
+                id: generateId(),
+                userId: user.id,
+                userName: user.name,
+                userEmail: user.email,
+
+                // Personal
+                fullName: document.getElementById('fullName').value.trim(),
+                dob: document.getElementById('dob').value,
+                phone: document.getElementById('phone').value.trim(),
+                pan: document.getElementById('pan').value.trim().toUpperCase(),
+                address: document.getElementById('address').value.trim(),
+
+                // Employment
+                employmentType: document.getElementById('employmentType').value,
+                employer: document.getElementById('employer').value.trim(),
+                yearsEmployed: document.getElementById('yearsEmployed').value,
+                monthlyIncome: document.getElementById('monthlyIncome').value,
+
+                // Financial
+                creditScore: document.getElementById('creditScore').value,
+                existingLoans: document.getElementById('existingLoans').value,
+                existingEMI: document.getElementById('existingEMI').value || 0,
+                monthlyExpenses: document.getElementById('monthlyExpenses').value || 0,
+
+                // Loan
+                loanAmount: document.getElementById('loanAmount').value,
+                loanTenure: document.getElementById('loanTenure').value,
+                loanPurpose: document.getElementById('loanPurpose').value,
+                notes: document.getElementById('notes').value.trim(),
+
+                // Meta
+                verifiedFields: verifiedFields,
+                status: 'processing',
+                createdAt: new Date().toISOString(),
+                decision: null,
+                riskResult: null,
+                feedback: null
+            };
+
+            // Run risk engine
+            const riskResult = RiskEngine.evaluate(appData);
+            appData.riskResult = riskResult;
+            appData.decision = riskResult.decision;
+            appData.status = riskResult.decision;
+
+            // Save
+            const apps = DB.getApplications();
+            apps.push(appData);
+            DB.saveApplications(apps);
+
+            // Audit log
+            addAuditLog('application_submitted', {
+                applicationId: appData.id,
+                loanAmount: appData.loanAmount,
+                decision: appData.decision,
+                riskScore: riskResult.score
+            });
+
+            // Store current app ID for processing/decision pages
+            sessionStorage.setItem('lw_current_app', appData.id);
+
+            // Redirect to processing
+            window.location.href = 'processing.html';
+        }
+    </script>
+</body>
+</html>
